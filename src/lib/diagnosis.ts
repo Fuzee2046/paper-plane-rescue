@@ -19,6 +19,44 @@ const labelRecommendationMap: Record<SimulationLabel, string> = {
 };
 
 export function buildDiagnosis(result: SimulationResult) {
+  if (result.mode === "control") {
+    return {
+      summary: result.summary || "这轮实时操控已经结束，关键在于你的修正节奏和能量管理是否合理。",
+      highlights: [
+        `本轮共进行了 ${result.controlActionsUsed ?? 0} 次空中修正。`,
+        `控制评分为 ${result.controlScore ?? 0}，剩余能量 ${result.energyLeft ?? 0}。`,
+        result.success ? "终点投送成功，说明修正时机已经接近可用区间。" : "终点投送未完成，说明修正还不够稳定。",
+      ],
+      recommendations: [
+        (result.energyLeft ?? 0) < 35
+          ? "能量消耗偏快，下一轮减少长按修正，尽量用短促操作来压误差。"
+          : "能量控制还不错，下一轮可以更早做横向修正，让航线更平顺。",
+        result.driftDirection === "center"
+          ? "横向基本可控，优先微调抬升和助推时机来压缩距离误差。"
+          : `当前仍偏向目标${result.driftDirection === "right" ? "右侧" : "左侧"}，建议把首次修正时机再提前一点。`,
+      ],
+    };
+  }
+
+  if (result.mode === "challenge") {
+    return {
+      summary: result.summary || "这轮极限挑战已经结束，关键在于你是否能同时兼顾路径规划、避障和终点命中。",
+      highlights: [
+        `本轮完成 ${result.ringsCleared ?? 0} 次穿环，避开 ${result.obstaclesAvoided ?? 0} 个障碍。`,
+        `挑战加分为 ${result.challengeBonus ?? 0}，控制评分为 ${result.controlScore ?? 0}。`,
+        result.success ? "你在高压路线中完成了终点投送。" : "你已经处理了部分路径目标，但终点命中还需要继续收敛。",
+      ],
+      recommendations: [
+        (result.ringsCleared ?? 0) === 0
+          ? "建议下一轮先锁定第一个光环作为路径基准，再逐步修正后续落点。"
+          : "已经能吃到部分光环，下一轮可以把避障路线再往中轴附近收一点。",
+        result.driftDirection === "center"
+          ? "当前横向还算稳定，可以把操作节奏重点转到穿环顺序和助推时机。"
+          : `当前终点仍偏向${result.driftDirection === "right" ? "右侧" : "左侧"}，说明穿环后回正动作还不够及时。`,
+      ],
+    };
+  }
+
   const fallbackSummary = result.success
     ? "本次投送总体成功，纸飞机在风区中保持了较好的稳定和命中表现。"
     : result.driftDirection === "right"

@@ -556,10 +556,83 @@ select {
   padding: 12px 18px;
 }
 
-.mission-success-banner {
+.mode-switcher {
   position: absolute;
   z-index: 7;
   top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: min(980px, calc(100vw - 220px));
+  padding: 10px;
+  border-radius: 24px;
+}
+
+.mode-switch-chip {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  text-align: left;
+  border-radius: 18px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(15, 23, 42, 0.64);
+  color: var(--text);
+}
+
+.mode-switch-chip strong,
+.mode-switch-chip span {
+  display: block;
+}
+
+.mode-switch-chip span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.mode-switch-chip.active {
+  border-color: rgba(125, 211, 252, 0.45);
+  background: rgba(14, 165, 233, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.mission-mode-card {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(8, 15, 28, 0.44);
+}
+
+.mission-mode-card p,
+.mission-mode-card small {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.mission-mode-sky {
+  border-color: rgba(56, 189, 248, 0.22);
+}
+
+.mission-mode-emerald {
+  border-color: rgba(52, 211, 153, 0.22);
+  background: rgba(7, 31, 26, 0.28);
+}
+
+.mission-mode-gold {
+  border-color: rgba(251, 191, 36, 0.22);
+  background: rgba(39, 28, 9, 0.28);
+}
+
+.mission-success-banner {
+  position: absolute;
+  z-index: 7;
+  top: 124px;
   left: 24px;
   max-width: min(520px, calc(100vw - 132px));
   display: flex;
@@ -590,6 +663,16 @@ select {
   border-radius: 999px;
   background: #34d399;
   box-shadow: 0 0 0 6px rgba(52, 211, 153, 0.14);
+}
+
+.mission-failure-banner {
+  border-color: rgba(251, 146, 60, 0.3);
+  background: rgba(48, 24, 8, 0.72);
+}
+
+.mission-failure-dot {
+  background: #fb923c;
+  box-shadow: 0 0 0 6px rgba(251, 146, 60, 0.14);
 }
 
 .mission-stage-wrap {
@@ -754,6 +837,10 @@ select {
 .score-banner span,
 .score-banner p {
   margin: 0;
+}
+
+.result-mode-copy {
+  margin-top: 8px;
 }
 
 .score-banner-timeout {
@@ -1037,6 +1124,15 @@ select {
     align-items: flex-end;
   }
 
+  .mode-switcher {
+    top: 84px;
+    left: 24px;
+    right: 24px;
+    transform: none;
+    width: auto;
+    grid-template-columns: 1fr;
+  }
+
   .mission-timer-card > div {
     align-items: flex-start;
     flex-direction: column;
@@ -1060,6 +1156,10 @@ select {
     top: 16px;
     right: 16px;
     padding: 8px;
+  }
+
+  .mission-success-banner {
+    top: 296px;
   }
 
   .stage-shell {
@@ -1113,6 +1213,11 @@ select {
     gap: 12px;
   }
 
+  .mode-switcher {
+    left: 12px;
+    right: 12px;
+  }
+
   .stage-overlay {
     padding-top: 128px;
   }
@@ -1163,7 +1268,7 @@ select {
   }
 
   .mission-success-banner {
-    top: 72px;
+    top: 252px;
     left: 16px;
     right: 16px;
     max-width: none;

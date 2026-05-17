@@ -1,3 +1,5 @@
+import type { GameMode } from "@/src/types/game-mode";
+
 export type SimulationLabel =
   | "distance_short"
   | "distance_long"
@@ -38,6 +40,7 @@ export interface CampaignSummary {
 }
 
 export interface SimulationResult {
+  mode: GameMode;
   success: boolean;
   score: number;
   stars: number;
@@ -54,4 +57,10 @@ export interface SimulationResult {
   highlights: string[];
   recommendations: string[];
   summary: string;
+  controlScore?: number;
+  controlActionsUsed?: number;
+  ringsCleared?: number;
+  obstaclesAvoided?: number;
+  challengeBonus?: number;
+  energyLeft?: number;
 }

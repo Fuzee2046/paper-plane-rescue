@@ -16,18 +16,19 @@ interface DeepSeekResponse {
 }
 
 function buildMessages(payload: AiCoachRequest): DeepSeekMessage[] {
-  const { mission, plane, result } = payload;
+  const { mode, mission, plane, result } = payload;
 
   return [
     {
       role: "system",
       content:
-        "你是一名纸飞机急救员项目里的航空 AI 助教。你的任务不是复读数值，而是根据当前飞行状态，用中文做教学式分析。请直接输出一段 90 到 150 字的自然中文，必须包含：失败或成功原因、最值得优先调整的 1 到 2 个参数、下一轮尝试方向。语气专业、具体、鼓励式，不要使用 Markdown，不要列标题。",
+        "你是一名纸飞机急救员项目里的航空 AI 助教。你会根据当前玩法模式做中文教学式分析。classic 模式重点讲参数调校；control 模式重点讲按键修正时机和能量管理；challenge 模式重点讲穿环路线、避障节奏和终点命中。请直接输出一段 90 到 160 字的自然中文，必须包含：成功或失败原因、最值得优先优化的 1 到 2 个点、下一轮尝试方向。不要使用 Markdown，不要列标题。",
     },
     {
       role: "user",
       content: JSON.stringify(
         {
+          mode,
           mission: {
             title: mission.title,
             targetDistance: mission.targetDistance,
@@ -50,6 +51,12 @@ function buildMessages(payload: AiCoachRequest): DeepSeekMessage[] {
             labels: result.labels,
             summary: result.summary,
             recommendations: result.recommendations,
+            controlScore: result.controlScore,
+            controlActionsUsed: result.controlActionsUsed,
+            ringsCleared: result.ringsCleared,
+            obstaclesAvoided: result.obstaclesAvoided,
+            challengeBonus: result.challengeBonus,
+            energyLeft: result.energyLeft,
           },
         },
         null,

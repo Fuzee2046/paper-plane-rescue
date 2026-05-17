@@ -14,7 +14,7 @@ export const DebriefPanel = memo(function DebriefPanel({ result }: DebriefPanelP
           <p className="panel-kicker">飞行复盘</p>
           <h2>等待飞行数据</h2>
         </div>
-        <p className="panel-copy">系统会在首轮发射后自动生成失败原因、亮点总结和下一步优化建议。</p>
+        <p className="panel-copy">系统会在首轮发射后根据当前模式自动生成失败原因、亮点总结和下一步优化建议。</p>
       </section>
     );
   }

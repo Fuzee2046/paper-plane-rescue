@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { AwardStrip } from "@/src/components/result/AwardStrip";
 import type { Award } from "@/src/types/award";
+import { getGameModeConfig } from "@/src/data/game-modes";
 import type { MissionConfig } from "@/src/types/mission";
 import type { SimulationResult } from "@/src/types/simulation";
 
@@ -65,11 +66,14 @@ export const ResultPanel = memo(function ResultPanel({ result, mission, timedOut
     return null;
   }
 
+  const modeConfig = getGameModeConfig(result.mode);
+
   return (
     <section className="panel result-panel">
       <div className="panel-header">
         <p className="panel-kicker">任务结果</p>
         <h2>{result.success ? "投送成功" : "投送失败"}</h2>
+        <p className="panel-copy result-mode-copy">{modeConfig.title}</p>
       </div>
 
       <div className="score-banner">
@@ -109,6 +113,42 @@ export const ResultPanel = memo(function ResultPanel({ result, mission, timedOut
                 : `不足 ${Math.abs(result.distanceOffset)} 米`}
           </strong>
         </div>
+        {result.mode !== "classic" ? (
+          <div className="metric-card">
+            <span>控制评分</span>
+            <strong>{result.controlScore ?? "--"}</strong>
+          </div>
+        ) : null}
+        {result.mode !== "classic" ? (
+          <div className="metric-card">
+            <span>操作次数</span>
+            <strong>{result.controlActionsUsed ?? 0} 次</strong>
+          </div>
+        ) : null}
+        {result.mode === "challenge" ? (
+          <div className="metric-card">
+            <span>穿环完成</span>
+            <strong>{result.ringsCleared ?? 0} 个</strong>
+          </div>
+        ) : null}
+        {result.mode === "challenge" ? (
+          <div className="metric-card">
+            <span>避障成功</span>
+            <strong>{result.obstaclesAvoided ?? 0} 次</strong>
+          </div>
+        ) : null}
+        {result.mode === "challenge" ? (
+          <div className="metric-card">
+            <span>挑战加分</span>
+            <strong>+{result.challengeBonus ?? 0}</strong>
+          </div>
+        ) : null}
+        {result.mode !== "classic" ? (
+          <div className="metric-card">
+            <span>剩余能量</span>
+            <strong>{result.energyLeft ?? 0}</strong>
+          </div>
+        ) : null}
       </div>
 
       <AwardStrip awards={awards} />

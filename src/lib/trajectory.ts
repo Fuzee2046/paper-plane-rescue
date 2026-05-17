@@ -1,5 +1,6 @@
 import { Vector3 } from "three";
 import type { MissionConfig } from "@/src/types/mission";
+import type { FlightSample } from "@/src/lib/control-flight";
 import type { SimulationResult } from "@/src/types/simulation";
 
 const TARGET_PLATFORM_TOP_Y = 2.95;
@@ -55,4 +56,8 @@ export function buildTrajectoryPoints(
   lastPoint.y = landingY;
 
   return points;
+}
+
+export function buildRealtimeTrajectoryPoints(samples: FlightSample[]): Vector3[] {
+  return samples.map((sample) => new Vector3(sample.x, sample.y, sample.z));
 }

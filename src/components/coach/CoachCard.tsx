@@ -15,6 +15,18 @@ interface CoachCardProps {
 }
 
 function buildFallbackAdvice(result: SimulationResult) {
+  if (result.mode === "control") {
+    return result.success
+      ? "这轮实时操控已经成功，说明你的按键时机和能量管理基本有效。下一轮可以减少不必要的连续修正，把更多操作留给飞行后段的关键回正时机。"
+      : "这轮实时操控还没有稳定命中，问题多半出在修正时机和能量分配。建议下一轮减少频繁长按，优先在明显偏航出现前做短促修正，再用助推补足末段距离。";
+  }
+
+  if (result.mode === "challenge") {
+    return result.success
+      ? "这轮挑战模式已经完成，说明你能同时兼顾穿环路径和终点投送。下一轮可以继续优化操作节奏，争取在更少动作下拿到更高挑战加分。"
+      : "这轮挑战模式还未收敛，当前重点不是单看终点，而是先把穿环路径和避障顺序理顺。建议下一轮锁定第一个光环作为主参考线，再逐步收回终点偏差。";
+  }
+
   if (result.success) {
     return "本轮投送已经成功，说明你的整体设计方向是对的。下一次可以只做小幅微调，优先围绕投掷力度和投掷角度压缩误差，争取把命中位置进一步收敛到目标中心。";
   }
@@ -58,6 +70,7 @@ export const CoachCard = memo(function CoachCard({ plane, result, analysis, load
 
       {result ? (
         <div className="coach-tags">
+          <span>{result.mode === "classic" ? "教学调参" : result.mode === "control" ? "实时操控" : "极限挑战"}</span>
           <span>{result.success ? "本轮投送成功" : "本轮待优化"}</span>
           <span>综合评分 {result.score}</span>
           <span>{result.driftDirection === "center" ? "横向误差可控" : `落点偏${result.driftDirection === "right" ? "右" : "左"}`}</span>

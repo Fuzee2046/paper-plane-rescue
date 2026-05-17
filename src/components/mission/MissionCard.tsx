@@ -1,8 +1,11 @@
 import { memo } from "react";
+import { getGameModeConfig } from "@/src/data/game-modes";
 import type { MissionEvent } from "@/src/types/event";
+import type { GameMode } from "@/src/types/game-mode";
 import type { MissionConfig } from "@/src/types/mission";
 
 interface MissionCardProps {
+  mode: GameMode;
   mission: MissionConfig;
   event: MissionEvent;
   missionIndex: number;
@@ -20,6 +23,7 @@ function formatTimeLabel(seconds: number) {
 }
 
 export const MissionCard = memo(function MissionCard({
+  mode,
   mission,
   event,
   missionIndex,
@@ -28,6 +32,8 @@ export const MissionCard = memo(function MissionCard({
   timedOut,
   onRetry,
 }: MissionCardProps) {
+  const modeConfig = getGameModeConfig(mode);
+
   return (
     <section className="panel">
       <div className="panel-header">
@@ -42,6 +48,12 @@ export const MissionCard = memo(function MissionCard({
       </div>
 
       <p className="panel-copy">{mission.briefing}</p>
+
+      <div className={`mission-mode-card mission-mode-${modeConfig.tone}`}>
+        <strong>{modeConfig.title}</strong>
+        <p>{modeConfig.summary}</p>
+        <small>{modeConfig.actionHint}</small>
+      </div>
 
       <div className={`mission-event-card mission-event-${event.tone}`}>
         <div className="mission-event-header">
@@ -90,7 +102,7 @@ export const MissionCard = memo(function MissionCard({
 
       <div className="detail-block">
         <h3>任务目标</h3>
-        <p>{mission.objective}</p>
+        <p>{modeConfig.objectiveLabel} · {mission.objective}</p>
       </div>
 
       <div className="detail-block">

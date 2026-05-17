@@ -4,26 +4,43 @@ import { memo, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, OrbitControls, Sky } from "@react-three/drei";
 import { CatmullRomCurve3, Group, MathUtils, Vector3 } from "three";
+import type { ChallengeLayout } from "@/src/data/challenge-layouts";
+import type { KeyboardFlightState } from "@/src/hooks/useKeyboardFlightControls";
 import { FlightPath3D } from "@/src/components/stage/FlightPath3D";
 import { IslandStage3D } from "@/src/components/stage/IslandStage3D";
+import { ObstacleField3D } from "@/src/components/stage/ObstacleField3D";
 import { PaperPlane3D } from "@/src/components/stage/PaperPlane3D";
+import { RingTargets3D } from "@/src/components/stage/RingTargets3D";
+import type { GameMode } from "@/src/types/game-mode";
 import type { MissionConfig } from "@/src/types/mission";
 import type { PlaneParameters } from "@/src/types/plane";
 import type { SimulationResult } from "@/src/types/simulation";
 
 interface SceneCanvasProps {
+  mode: GameMode;
   mission: MissionConfig;
   plane: PlaneParameters;
   result: SimulationResult | null;
   previewResult: SimulationResult;
   points: Vector3[];
   launchId: number;
+  livePosition?: Vector3 | null;
+  keyboardState: KeyboardFlightState;
+  challengeLayout?: ChallengeLayout | null;
+  clearedRingIds?: string[];
+  hitObstacleIds?: string[];
 }
 
 interface AnimatedPlaneProps {
   plane: PlaneParameters;
   points: Vector3[];
   launchId: number;
+  livePosition?: Vector3 | null;
+  keyboardState: KeyboardFlightState;
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value));
 }
 
 const WindMarkers = memo(function WindMarkers() {
@@ -125,10 +142,13 @@ const LandingPreview = memo(function LandingPreview({ mission, previewResult }: 
   );
 });
 
-const AnimatedPlane = memo(function AnimatedPlane({ plane, points, launchId }: AnimatedPlaneProps) {
+const AnimatedPlane = memo(function AnimatedPlane({ plane, points, launchId, livePosition, keyboardState }: AnimatedPlaneProps) {
   const planeRef = useRef<Group>(null);
   const progressRef = useRef(0);
   const lastLaunchRef = useRef(launchId);
+  const lateralOffsetRef = useRef(0);
+  const verticalOffsetRef = useRef(0);
+  const extraSpeedRef = useRef(0);
 
   const curve = useMemo(() => {
     if (points.length < 2) {
@@ -139,27 +159,116 @@ const AnimatedPlane = memo(function AnimatedPlane({ plane, points, launchId }: A
   }, [points]);
 
   useFrame((_, delta) => {
-    if (!curve || !planeRef.current) {
+    if (!planeRef.current) {
+      return;
+    }
+
+    if (!curve) {
       return;
     }
 
     if (lastLaunchRef.current !== launchId) {
       lastLaunchRef.current = launchId;
       progressRef.current = 0;
+      lateralOffsetRef.current = 0;
+      verticalOffsetRef.current = 0;
+      extraSpeedRef.current = 0;
     }
 
-    progressRef.current = Math.min(progressRef.current + delta * 0.22, 1);
+    const isPlaybackRunning = progressRef.current < 1;
+    if (isPlaybackRunning) {
+      if (keyboardState.left) {
+        lateralOffsetRef.current = clamp(lateralOffsetRef.current - delta * 3.2, -1.25, 1.25);
+      }
+      if (keyboardState.right) {
+        lateralOffsetRef.current = clamp(lateralOffsetRef.current + delta * 3.2, -1.25, 1.25);
+      }
+      if (keyboardState.up) {
+        verticalOffsetRef.current = clamp(verticalOffsetRef.current + delta * 2.1, 0, 0.9);
+        extraSpeedRef.current = clamp(extraSpeedRef.current + delta * 0.06, 0, 0.045);
+      }
+    }
+
+    lateralOffsetRef.current = MathUtils.lerp(
+      lateralOffsetRef.current,
+      0,
+      keyboardState.left || keyboardState.right ? 0.03 : 0.08,
+    );
+    verticalOffsetRef.current = MathUtils.lerp(verticalOffsetRef.current, 0, keyboardState.up ? 0.02 : 0.06);
+    extraSpeedRef.current = MathUtils.lerp(extraSpeedRef.current, 0, 0.08);
+
+    if (livePosition) {
+      progressRef.current = 1;
+      const currentPoint = curve.getPointAt(1);
+      const tangent = curve.getTangentAt(0.99);
+      const targetPoint = new Vector3(
+        currentPoint.x,
+        currentPoint.y + verticalOffsetRef.current,
+        currentPoint.z + lateralOffsetRef.current,
+      );
+
+      planeRef.current.position.lerp(targetPoint, 0.34);
+      planeRef.current.rotation.y = MathUtils.lerp(planeRef.current.rotation.y, Math.atan2(tangent.z, tangent.x), 0.22);
+      planeRef.current.rotation.z = MathUtils.lerp(
+        planeRef.current.rotation.z,
+        -tangent.y * 0.55 - lateralOffsetRef.current * 0.12,
+        0.18,
+      );
+      planeRef.current.rotation.x = MathUtils.lerp(
+        planeRef.current.rotation.x,
+        tangent.y * 0.3 + verticalOffsetRef.current * 0.12,
+        0.14,
+      );
+      return;
+    }
+
+    progressRef.current = Math.min(progressRef.current + delta * (0.22 + extraSpeedRef.current), 1);
 
     const currentPoint = curve.getPointAt(progressRef.current);
     const tangent = curve.getTangentAt(Math.min(progressRef.current + 0.01, 1));
+    const targetPoint = new Vector3(
+      currentPoint.x,
+      currentPoint.y + verticalOffsetRef.current,
+      currentPoint.z + lateralOffsetRef.current,
+    );
 
-    planeRef.current.position.copy(currentPoint);
+    planeRef.current.position.copy(targetPoint);
     planeRef.current.rotation.y = Math.atan2(tangent.z, tangent.x);
-    planeRef.current.rotation.z = MathUtils.lerp(planeRef.current.rotation.z, -tangent.y * 0.55, 0.18);
-    planeRef.current.rotation.x = MathUtils.lerp(planeRef.current.rotation.x, tangent.y * 0.3, 0.14);
+    planeRef.current.rotation.z = MathUtils.lerp(
+      planeRef.current.rotation.z,
+      -tangent.y * 0.55 - lateralOffsetRef.current * 0.12,
+      0.18,
+    );
+    planeRef.current.rotation.x = MathUtils.lerp(
+      planeRef.current.rotation.x,
+      tangent.y * 0.3 + verticalOffsetRef.current * 0.12,
+      0.14,
+    );
   });
 
+  if (livePosition) {
+    return (
+      <>
+        <FlightPath3D points={points} />
+        <group ref={planeRef} position={points[points.length - 1] ?? livePosition}>
+          <PaperPlane3D plane={plane} />
+        </group>
+      </>
+    );
+  }
+
   if (!curve) {
+    if (livePosition) {
+      return (
+        <>
+          <FlightPath3D points={points} />
+          <group ref={planeRef} position={livePosition}>
+            <PaperPlane3D plane={plane} />
+          </group>
+        </>
+      );
+    }
+
     return (
       <Float speed={1.8} rotationIntensity={0.18} floatIntensity={0.3}>
         <PaperPlane3D plane={plane} position={[4.2, 2.3, -1.2]} rotation={[0.12, -0.2, 0.14]} />
@@ -177,7 +286,20 @@ const AnimatedPlane = memo(function AnimatedPlane({ plane, points, launchId }: A
   );
 });
 
-export const SceneCanvas = memo(function SceneCanvas({ mission, plane, result, previewResult, points, launchId }: SceneCanvasProps) {
+export const SceneCanvas = memo(function SceneCanvas({
+  mode,
+  mission,
+  plane,
+  result,
+  previewResult,
+  points,
+  launchId,
+  livePosition,
+  keyboardState,
+  challengeLayout,
+  clearedRingIds = [],
+  hitObstacleIds = [],
+}: SceneCanvasProps) {
   const ambientColor = result?.success ? "#9dd6ff" : "#a1a1aa";
   const targetX = mission.targetDistance / 2.2;
   const targetZ = 0;
@@ -208,9 +330,21 @@ export const SceneCanvas = memo(function SceneCanvas({ mission, plane, result, p
 
       <IslandStage3D targetX={targetX} targetZ={targetZ} />
       <AtmosphereDecor />
-      <LandingPreview mission={mission} previewResult={previewResult} />
+      {mode === "classic" || result ? <LandingPreview mission={mission} previewResult={previewResult} /> : null}
+      {mode === "challenge" && challengeLayout ? (
+        <>
+          <RingTargets3D rings={challengeLayout.rings} clearedRingIds={clearedRingIds} />
+          <ObstacleField3D obstacles={challengeLayout.obstacles} hitObstacleIds={hitObstacleIds} />
+        </>
+      ) : null}
       <WindMarkers />
-      <AnimatedPlane plane={plane} points={points} launchId={launchId} />
+      <AnimatedPlane
+        plane={plane}
+        points={points}
+        launchId={launchId}
+        livePosition={livePosition}
+        keyboardState={keyboardState}
+      />
 
       <OrbitControls
         enablePan={false}

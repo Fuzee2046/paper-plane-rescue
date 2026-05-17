@@ -1,5 +1,6 @@
 import type { MissionConfig } from "@/src/types/mission";
 import type { MissionEvent } from "@/src/types/event";
+import type { GameMode } from "@/src/types/game-mode";
 import type { PlaneParameters } from "@/src/types/plane";
 import type { SimulationLabel, SimulationResult } from "@/src/types/simulation";
 
@@ -11,6 +12,7 @@ export function simulateFlight(
   mission: MissionConfig,
   plane: PlaneParameters,
   event?: MissionEvent | null,
+  mode: GameMode = "classic",
 ): SimulationResult {
   const effectiveWindStrength = mission.windStrength + (event?.modifiers.windStrengthDelta ?? 0);
   const wingLift = plane.wingArea * 0.9;
@@ -121,6 +123,7 @@ export function simulateFlight(
         : "投送失败，飞行结果显示你的设计还需要针对环境进行优化。";
 
   return {
+    mode,
     success,
     score,
     stars,

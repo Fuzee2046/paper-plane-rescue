@@ -8,7 +8,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = (await request.json()) as Partial<AiCoachRequest>;
 
-    if (!body.mission || !body.plane || !body.result) {
+    if (!body.mode || !body.mission || !body.plane || !body.result) {
       return NextResponse.json(
         {
           error: "请求参数不完整。",
@@ -18,6 +18,7 @@ export async function POST(request: NextRequest) {
     }
 
     const reply = await generateDeepSeekCoachReply({
+      mode: body.mode,
       mission: body.mission,
       plane: body.plane,
       result: body.result,
