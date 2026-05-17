@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { memo, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, OrbitControls, Sky } from "@react-three/drei";
 import { CatmullRomCurve3, Group, MathUtils, Vector3 } from "three";
@@ -26,7 +26,7 @@ interface AnimatedPlaneProps {
   launchId: number;
 }
 
-function WindMarkers() {
+const WindMarkers = memo(function WindMarkers() {
   return (
     <group position={[18, 4, 6]}>
       {[-5, 0, 5].map((offset, index) => (
@@ -43,9 +43,9 @@ function WindMarkers() {
       ))}
     </group>
   );
-}
+});
 
-function AtmosphereDecor() {
+const AtmosphereDecor = memo(function AtmosphereDecor() {
   return (
     <>
       {[
@@ -85,14 +85,14 @@ function AtmosphereDecor() {
       ))}
     </>
   );
-}
+});
 
 interface LandingPreviewProps {
   mission: MissionConfig;
   previewResult: SimulationResult;
 }
 
-function LandingPreview({ mission, previewResult }: LandingPreviewProps) {
+const LandingPreview = memo(function LandingPreview({ mission, previewResult }: LandingPreviewProps) {
   const targetX = mission.targetDistance / 2.2;
   const targetZ = 0;
   const landingX = previewResult.flightDistance / 2.2;
@@ -123,9 +123,9 @@ function LandingPreview({ mission, previewResult }: LandingPreviewProps) {
       </mesh>
     </group>
   );
-}
+});
 
-function AnimatedPlane({ plane, points, launchId }: AnimatedPlaneProps) {
+const AnimatedPlane = memo(function AnimatedPlane({ plane, points, launchId }: AnimatedPlaneProps) {
   const planeRef = useRef<Group>(null);
   const progressRef = useRef(0);
   const lastLaunchRef = useRef(launchId);
@@ -175,9 +175,9 @@ function AnimatedPlane({ plane, points, launchId }: AnimatedPlaneProps) {
       </group>
     </>
   );
-}
+});
 
-export function SceneCanvas({ mission, plane, result, previewResult, points, launchId }: SceneCanvasProps) {
+export const SceneCanvas = memo(function SceneCanvas({ mission, plane, result, previewResult, points, launchId }: SceneCanvasProps) {
   const ambientColor = result?.success ? "#9dd6ff" : "#a1a1aa";
   const targetX = mission.targetDistance / 2.2;
   const targetZ = 0;
@@ -185,10 +185,10 @@ export function SceneCanvas({ mission, plane, result, previewResult, points, lau
   return (
     <Canvas
       shadows
-      dpr={[1, 1.75]}
+      dpr={[1, 1.25]}
       camera={{ position: [-10, 10, 20], fov: 42 }}
       style={{ width: "100%", height: "100%" }}
-      gl={{ antialias: true, alpha: false }}
+      gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }}
     >
       <color attach="background" args={["#09111f"]} />
       <fog attach="fog" args={["#09111f", 24, 98]} />
@@ -198,8 +198,8 @@ export function SceneCanvas({ mission, plane, result, previewResult, points, lau
         position={[18, 21, 10]}
         intensity={2.5}
         color="#fef3c7"
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
       />
       <directionalLight position={[-10, 9, -18]} intensity={0.75} color="#7dd3fc" />
       <hemisphereLight intensity={1.05} color="#e0f2fe" groundColor="#082f49" />
@@ -223,4 +223,4 @@ export function SceneCanvas({ mission, plane, result, previewResult, points, lau
       />
     </Canvas>
   );
-}
+});

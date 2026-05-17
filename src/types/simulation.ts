@@ -15,6 +15,28 @@ export interface CalibrationHint {
   actions: string[];
 }
 
+export interface CampaignRecord {
+  missionId: string;
+  missionTitle: string;
+  eventTitle: string;
+  score: number;
+  stars: number;
+  success: boolean;
+  driftOffset: number;
+  timeLeft: number;
+}
+
+export interface CampaignSummary {
+  totalScore: number;
+  totalStars: number;
+  successCount: number;
+  bestMissionTitle: string;
+  averageDriftOffset: number;
+  totalTimeLeft: number;
+  headline: string;
+  records: CampaignRecord[];
+}
+
 export interface SimulationResult {
   success: boolean;
   score: number;

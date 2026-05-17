@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import type { AiCoachResponse } from "@/src/types/ai-coach";
 import type { PlaneParameters } from "@/src/types/plane";
 import type { SimulationResult } from "@/src/types/simulation";
@@ -31,7 +32,7 @@ function buildFallbackAdvice(result: SimulationResult) {
     : "当前主要问题是距离不足。建议先提升投掷力度，再确认机翼面积和重心是否过度保守，避免飞机在接近目标前就提前失速。";
 }
 
-export function CoachCard({ plane, result, analysis, loading, error, onRefresh }: CoachCardProps) {
+export const CoachCard = memo(function CoachCard({ plane, result, analysis, loading, error, onRefresh }: CoachCardProps) {
   const fallbackAdvice = !result
     ? "等待第一次发射后，我会结合任务环境和当前参数，生成更具体的 AI 助教点评。"
     : buildFallbackAdvice(result);
@@ -75,4 +76,4 @@ export function CoachCard({ plane, result, analysis, loading, error, onRefresh }
       ) : null}
     </section>
   );
-}
+});

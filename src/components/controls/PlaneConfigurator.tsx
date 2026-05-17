@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { MissionConfig } from "@/src/types/mission";
 import type { PlaneParameters, PlanePreset } from "@/src/types/plane";
 import type { CalibrationHint, SimulationResult } from "@/src/types/simulation";
@@ -23,7 +24,7 @@ interface SliderFieldProps {
   onChange: (value: number) => void;
 }
 
-function SliderField({
+const SliderField = memo(function SliderField({
   label,
   value,
   min,
@@ -51,9 +52,9 @@ function SliderField({
       />
     </label>
   );
-}
+});
 
-export function PlaneConfigurator({
+export const PlaneConfigurator = memo(function PlaneConfigurator({
   mission,
   value,
   presets,
@@ -232,4 +233,4 @@ export function PlaneConfigurator({
       </div>
     </section>
   );
-}
+});

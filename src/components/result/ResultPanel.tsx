@@ -1,20 +1,68 @@
+import { memo } from "react";
+import { AwardStrip } from "@/src/components/result/AwardStrip";
+import type { Award } from "@/src/types/award";
+import type { MissionConfig } from "@/src/types/mission";
 import type { SimulationResult } from "@/src/types/simulation";
 
 interface ResultPanelProps {
   result: SimulationResult | null;
+  mission: MissionConfig;
+  timedOut: boolean;
+  awards: Award[];
 }
 
-export function ResultPanel({ result }: ResultPanelProps) {
-  if (!result) {
+const StarRating = memo(function StarRating({ stars }: { stars: number }) {
+  return (
+    <div className="star-rating" aria-label={`本轮获得 ${stars} 星`}>
+      {Array.from({ length: 5 }, (_, index) => {
+        const active = index < stars;
+
+        return (
+          <span key={`star-${index}`} className={`star-icon ${active ? "active" : ""}`} aria-hidden="true">
+            ★
+          </span>
+        );
+      })}
+    </div>
+  );
+});
+
+export const ResultPanel = memo(function ResultPanel({ result, mission, timedOut, awards }: ResultPanelProps) {
+  if (!result && !timedOut) {
     return (
       <section className="panel result-panel">
         <div className="panel-header">
           <p className="panel-kicker">任务结果</p>
           <h2>等待首次发射</h2>
         </div>
-        <p className="panel-copy">调整参数后点击“发射执行任务”，系统会在这里显示评分、偏移量和命中结果。</p>
+        <p className="panel-copy">
+          调整参数后点击“发射执行任务”，系统会在这里显示评分、图形化星级、偏移量和命中结果。
+        </p>
       </section>
     );
+  }
+
+  if (timedOut && !result) {
+    return (
+      <section className="panel result-panel">
+        <div className="panel-header">
+          <p className="panel-kicker">任务结果</p>
+          <h2>本关挑战结束</h2>
+        </div>
+        <div className="score-banner score-banner-timeout">
+          <strong>0</strong>
+          <span>本轮未完成投送</span>
+          <StarRating stars={0} />
+        </div>
+        <p className="panel-copy">
+          {mission.title} 已超时，建议先根据实时落点预测重新调参，再重新挑战当前关卡。
+        </p>
+      </section>
+    );
+  }
+
+  if (!result) {
+    return null;
   }
 
   return (
@@ -27,7 +75,7 @@ export function ResultPanel({ result }: ResultPanelProps) {
       <div className="score-banner">
         <strong>{result.score}</strong>
         <span>综合评分</span>
-        <p>{"★".repeat(result.stars)}</p>
+        <StarRating stars={result.stars} />
       </div>
 
       <div className="metric-grid">
@@ -62,6 +110,8 @@ export function ResultPanel({ result }: ResultPanelProps) {
           </strong>
         </div>
       </div>
+
+      <AwardStrip awards={awards} />
     </section>
   );
-}
+});

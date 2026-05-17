@@ -1,4 +1,5 @@
 import type { MissionConfig } from "@/src/types/mission";
+import type { MissionEvent } from "@/src/types/event";
 import type { PlaneParameters } from "@/src/types/plane";
 import type { SimulationLabel, SimulationResult } from "@/src/types/simulation";
 
@@ -9,7 +10,9 @@ function clamp(value: number, min: number, max: number) {
 export function simulateFlight(
   mission: MissionConfig,
   plane: PlaneParameters,
+  event?: MissionEvent | null,
 ): SimulationResult {
+  const effectiveWindStrength = mission.windStrength + (event?.modifiers.windStrengthDelta ?? 0);
   const wingLift = plane.wingArea * 0.9;
   const centerBalance = 100 - Math.abs(plane.centerOfMass - 48) * 3.2;
   const foldEfficiency = 100 - Math.abs(plane.foldAngle - 32) * 2.4;
@@ -21,11 +24,19 @@ export function simulateFlight(
         ? 10
         : 4;
 
-  const lift = clamp(wingLift * 0.7 + plane.throwAngle * 1.8 + wingtipBonus * 0.4, 0, 100);
-  const stability = clamp(centerBalance * 0.55 + foldEfficiency * 0.3 + wingtipBonus * 1.1, 0, 100);
-  const propulsion = clamp(throwVector * 0.6 + foldEfficiency * 0.2 - plane.wingArea * 0.18, 0, 100);
+  const lift = clamp(wingLift * 0.7 + plane.throwAngle * 1.8 + wingtipBonus * 0.4 + (event?.modifiers.liftDelta ?? 0), 0, 100);
+  const stability = clamp(
+    centerBalance * 0.55 + foldEfficiency * 0.3 + wingtipBonus * 1.1 + (event?.modifiers.stabilityDelta ?? 0),
+    0,
+    100,
+  );
+  const propulsion = clamp(
+    throwVector * 0.6 + foldEfficiency * 0.2 - plane.wingArea * 0.18 + (event?.modifiers.propulsionDelta ?? 0),
+    0,
+    100,
+  );
   const windResistance = clamp(
-    stability * 0.35 + wingtipBonus * 2.2 + plane.centerOfMass * 0.45 - mission.windStrength * 1.1,
+    stability * 0.35 + wingtipBonus * 2.2 + plane.centerOfMass * 0.45 - effectiveWindStrength * 1.1,
     0,
     100,
   );
@@ -34,7 +45,7 @@ export function simulateFlight(
     -18,
     18,
   );
-  const windPush = mission.windStrength * 0.74;
+  const windPush = effectiveWindStrength * 0.74;
   const residualDrift = windPush - windResistance * 0.105 - trimAuthority;
 
   const flightDistance = Number(
@@ -42,7 +53,7 @@ export function simulateFlight(
       propulsion * 0.92 +
         lift * 0.32 +
         stability * 0.18 -
-        mission.windStrength * 0.52 -
+        effectiveWindStrength * 0.52 -
         Math.abs(plane.lateralTrim) * 0.16,
       18,
       100,

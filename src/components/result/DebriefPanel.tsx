@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { buildDiagnosis } from "@/src/lib/diagnosis";
 import type { SimulationResult } from "@/src/types/simulation";
 
@@ -5,7 +6,7 @@ interface DebriefPanelProps {
   result: SimulationResult | null;
 }
 
-export function DebriefPanel({ result }: DebriefPanelProps) {
+export const DebriefPanel = memo(function DebriefPanel({ result }: DebriefPanelProps) {
   if (!result) {
     return (
       <section className="panel">
@@ -48,4 +49,4 @@ export function DebriefPanel({ result }: DebriefPanelProps) {
       </div>
     </section>
   );
-}
+});
